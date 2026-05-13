@@ -1,0 +1,97 @@
+{% extends "_layout.html" %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Patients</h1><p>List of all patients.</p></div>
+  <button class="btn btn-primary" onclick="openModal('m-addp')">+ Add Patient</button>
+</div>
+<div class="card">
+  <div class="toolbar">
+    <input class="grow" placeholder="Search patients..." id="search" oninput="filterRows(this.value)">
+    <select id="filterStatus" onchange="filterRows(document.getElementById('search').value)">
+      <option value="">All Status</option><option>Confined</option><option>Appointed</option><option>Discharged</option>
+    </select>
+  </div>
+  <table id="ptable">
+    <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Department</th><th>Triage</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>{% for p in patients %}<tr data-status="{{ p.status }}">
+      <td><code>{{ p.id }}</code></td><td>{{ p.name }}</td><td>{{ p.age }}</td><td>{{ p.gender }}</td><td>{{ p.department }}</td>
+      <td><span class="triage t{{ p.triage }}">L{{ p.triage }}</span></td>
+      <td>{% if p.status=='Confined' %}<span class="badge badge-success">Confined</span>
+          {% elif p.status=='Appointed' %}<span class="badge badge-warning">Appointed</span>
+          {% else %}<span class="badge badge-muted">Discharged</span>{% endif %}</td>
+      <td><a class="icon-btn" href="{{ url_for('patient_detail', pid=p.id) }}" title="View">👁</a></td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  <div class="muted" style="margin-top:10px">{{ patients|length }} patients</div>
+</div>
+
+<div class="modal-overlay" id="m-addp"><div class="modal">
+  <div class="modal-head"><h3>Add Patient</h3><button class="close-x" onclick="closeModal('m-addp')">×</button></div>
+  <form method="post" action="{{ url_for('add_patient') }}">
+    <div class="modal-body">
+      <div class="field"><label>Name</label><input name="name" required></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label>Age</label><input type="number" name="age" required></div>
+        <div class="field"><label>Gender</label><select name="gender"><option>Male</option><option>Female</option></select></div>
+      </div>
+      <div class="field"><label>Department</label>
+        <select name="department" required>
+          {% for d in ['Emergency Room','Pediatrics','Cardiology','Orthopedics','General Surgery','Internal Medicine'] %}<option>{{ d }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label>Triage Level</label>
+          <select name="triage" id="triageSel" onchange="updateChips()">
+            {% for i in [1,2,3,4,5] %}<option value="{{ i }}" {% if i==3 %}selected{% endif %}>{{ i }} — {{ triage_levels[i][0] }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field"><label>Status</label>
+          <select name="status"><option>Appointed</option><option>Confined</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Phone</label><input name="phone"></div>
+      <div class="field"><label>Address</label><input name="address"></div>
+      <div class="field">
+        <label>Complaint</label>
+        <textarea name="complaint" id="complaintBox" rows="2" placeholder="Type or click a keyword below..."></textarea>
+        <div class="muted" style="margin-top:8px;font-size:12px">Suggested keywords for selected triage level:</div>
+        <div class="chips" id="chipsBox"></div>
+      </div>
+      <p class="muted" style="font-size:12px">Doctor auto-assigned via greedy load-balancing.</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('m-addp')">Cancel</button>
+      <button class="btn btn-primary">Add Patient</button>
+    </div>
+  </form>
+</div></div>
+
+<script>
+const KW = {{ triage_keywords|tojson }};
+function updateChips(){
+  const lvl = document.getElementById('triageSel').value;
+  const box = document.getElementById('chipsBox');
+  box.innerHTML = '';
+  (KW[lvl]||[]).forEach(k=>{
+    const c = document.createElement('span');
+    c.className='chip'; c.textContent=k;
+    c.onclick = ()=>{
+      const t=document.getElementById('complaintBox');
+      t.value = (t.value ? t.value.replace(/,\s*$/,'')+', ' : '') + k;
+    };
+    box.appendChild(c);
+  });
+}
+updateChips();
+
+function filterRows(q){
+  q = (q||'').toLowerCase();
+  const status = document.getElementById('filterStatus').value;
+  document.querySelectorAll('#ptable tbody tr').forEach(tr=>{
+    const matchesText = tr.innerText.toLowerCase().includes(q);
+    const matchesStatus = !status || tr.dataset.status === status;
+    tr.style.display = (matchesText && matchesStatus) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

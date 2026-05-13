@@ -1,0 +1,72 @@
+{% extends "_layout.html" %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Beds & Rooms</h1><p>Manage hospital rooms and bed availability.</p></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-primary" onclick="openModal('m-room')">+ Add Room</button>
+    <button class="btn btn-primary" onclick="openModal('m-bed')">+ Add Bed</button>
+  </div>
+</div>
+<div class="card">
+  <div class="tabs">
+    <a class="{% if view=='rooms' %}active{% endif %}" href="?view=rooms">Rooms Overview</a>
+    <a class="{% if view=='beds' %}active{% endif %}" href="?view=beds">Beds Overview</a>
+  </div>
+
+  {% if view == 'beds' %}
+    {% set total = beds|length %}
+    {% set occ = beds|selectattr('status','equalto','Occupied')|list|length %}
+    <div class="muted" style="margin-bottom:14px">
+      Total: <b>{{ total }}</b> beds &nbsp;·&nbsp;
+      Occupied: <b style="color:var(--danger)">{{ occ }}</b> &nbsp;·&nbsp;
+      Available: <b style="color:var(--success)">{{ total - occ }}</b>
+    </div>
+    <div class="bed-grid">
+      {% for b in beds %}
+      <div class="bed-card {{ 'occupied' if b.status=='Occupied' else 'available' }}">
+        <div class="bid">🛏 {{ b.id }}</div>
+        <div class="bdept">{{ b.department }}</div>
+        <div class="bstatus" style="color:{% if b.status=='Occupied' %}var(--danger){% else %}var(--success){% endif %}">{{ b.status }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <table>
+      <thead><tr><th>Room</th><th>Department</th><th>Total</th><th>Occupied</th><th>Available</th><th>Status</th></tr></thead>
+      <tbody>{% for r in rooms %}<tr>
+        <td><b>{{ r.id }}</b></td><td>{{ r.department }}</td><td>{{ r.total_beds }}</td><td>{{ r.occupied }}</td><td>{{ r.available }}</td>
+        <td>{% if r.available==0 %}<span class="badge badge-danger">Full</span>
+            {% elif r.available==1 %}<span class="badge badge-warning">Almost Full</span>
+            {% else %}<span class="badge badge-success">Available</span>{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+    <div class="muted" style="margin-top:10px">{{ rooms|length }} rooms</div>
+  {% endif %}
+</div>
+
+<div class="modal-overlay" id="m-room"><div class="modal">
+  <div class="modal-head"><h3>Add Room</h3><button class="close-x" onclick="closeModal('m-room')">×</button></div>
+  <form method="post" action="{{ url_for('add_room') }}">
+    <div class="modal-body">
+      <div class="field"><label>Room ID</label><input name="id" required placeholder="e.g. ER-3"></div>
+      <div class="field"><label>Department</label>
+        <select name="department">{% for d in ['Emergency Room','Pediatrics','Cardiology','Orthopedics','General Surgery','Internal Medicine'] %}<option>{{ d }}</option>{% endfor %}</select>
+      </div>
+      <div class="field"><label>Total Beds</label><input type="number" name="total_beds" value="4" min="1"></div>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" onclick="closeModal('m-room')">Cancel</button><button class="btn btn-primary">Add</button></div>
+  </form>
+</div></div>
+
+<div class="modal-overlay" id="m-bed"><div class="modal">
+  <div class="modal-head"><h3>Add Bed</h3><button class="close-x" onclick="closeModal('m-bed')">×</button></div>
+  <form method="post" action="{{ url_for('add_bed') }}">
+    <div class="modal-body">
+      <div class="field"><label>Room</label>
+        <select name="room_id">{% for r in rooms %}<option value="{{ r.id }}">{{ r.id }} — {{ r.department }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" onclick="closeModal('m-bed')">Cancel</button><button class="btn btn-primary">Add Bed</button></div>
+  </form>
+</div></div>
+{% endblock %}

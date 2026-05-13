@@ -1,0 +1,391 @@
+{
+  "users": {
+    "admin": {
+      "password": "admin123",
+      "role": "Administrator",
+      "name": "Admin User",
+      "must_change_password": false
+    },
+    "doc-001": {
+      "password": "Pass123",
+      "role": "Doctor",
+      "name": "Dr. Juan dela Cruz",
+      "must_change_password": true,
+      "doctor_id": "DOC-001"
+    },
+    "doc-002": {
+      "password": "Pass123",
+      "role": "Doctor",
+      "name": "Dr. Maria Santos",
+      "must_change_password": true,
+      "doctor_id": "DOC-002"
+    },
+    "doc-003": {
+      "password": "Pass123",
+      "role": "Doctor",
+      "name": "Dr. Pedro Reyes",
+      "must_change_password": true,
+      "doctor_id": "DOC-003"
+    },
+    "doc-004": {
+      "password": "Pass123",
+      "role": "Doctor",
+      "name": "Dr. Ana Garcia",
+      "must_change_password": true,
+      "doctor_id": "DOC-004"
+    },
+    "doc-005": {
+      "password": "Pass123",
+      "role": "Doctor",
+      "name": "Dr. Luis Mendoza",
+      "must_change_password": true,
+      "doctor_id": "DOC-005"
+    },
+    "doc-006": {
+      "password": "Pass123",
+      "role": "Doctor",
+      "name": "Dr. Mark Tan",
+      "must_change_password": true,
+      "doctor_id": "DOC-006"
+    }
+  },
+  "doctors": [
+    {
+      "id": "DOC-001",
+      "name": "Dr. Juan dela Cruz",
+      "department": "Emergency Room",
+      "status": "On Duty"
+    },
+    {
+      "id": "DOC-002",
+      "name": "Dr. Maria Santos",
+      "department": "Pediatrics",
+      "status": "On Duty"
+    },
+    {
+      "id": "DOC-003",
+      "name": "Dr. Pedro Reyes",
+      "department": "Cardiology",
+      "status": "On Duty"
+    },
+    {
+      "id": "DOC-004",
+      "name": "Dr. Ana Garcia",
+      "department": "Orthopedics",
+      "status": "On Duty"
+    },
+    {
+      "id": "DOC-005",
+      "name": "Dr. Luis Mendoza",
+      "department": "General Surgery",
+      "status": "On Duty"
+    },
+    {
+      "id": "DOC-006",
+      "name": "Dr. Mark Tan",
+      "department": "Internal Medicine",
+      "status": "On Duty"
+    }
+  ],
+  "patients": [
+    {
+      "id": "P-2024-001",
+      "name": "Juan Dela Cruz",
+      "age": 45,
+      "gender": "Male",
+      "department": "Emergency Room",
+      "status": "Discharged",
+      "phone": "0912 345 6789",
+      "address": "Sta. Cruz, Laguna",
+      "complaint": "Chest pain, difficulty breathing",
+      "doctor": "Dr. Juan dela Cruz",
+      "triage": 1,
+      "admitted": "2024-05-12 08:30"
+    },
+    {
+      "id": "P-2024-002",
+      "name": "Maria Santos",
+      "age": 30,
+      "gender": "Female",
+      "department": "Pediatrics",
+      "status": "Discharged",
+      "phone": "0917 222 3344",
+      "address": "Bay, Laguna",
+      "complaint": "Severe headache, vomiting",
+      "doctor": "Dr. Maria Santos",
+      "triage": 2,
+      "admitted": "2024-05-12 09:10"
+    },
+    {
+      "id": "P-2024-003",
+      "name": "Pedro Reyes",
+      "age": 50,
+      "gender": "Male",
+      "department": "Cardiology",
+      "status": "Discharged",
+      "phone": "0918 555 1212",
+      "address": "Calamba, Laguna",
+      "complaint": "Abdominal pain",
+      "doctor": "Dr. Pedro Reyes",
+      "triage": 3,
+      "admitted": "2024-05-12 09:45"
+    },
+    {
+      "id": "P-2024-004",
+      "name": "Anna Garcia",
+      "age": 25,
+      "gender": "Female",
+      "department": "Orthopedics",
+      "status": "Discharged",
+      "phone": "0920 999 8888",
+      "address": "Los Banos, Laguna",
+      "complaint": "Fever, cough",
+      "doctor": "Dr. Ana Garcia",
+      "triage": 4,
+      "admitted": "2024-05-12 10:15"
+    },
+    {
+      "id": "P-2024-005",
+      "name": "Luis Mendoza",
+      "age": 60,
+      "gender": "Male",
+      "department": "General Surgery",
+      "status": "Discharged",
+      "phone": "0921 666 7777",
+      "address": "Binan, Laguna",
+      "complaint": "Sore throat",
+      "doctor": "Dr. Luis Mendoza",
+      "triage": 5,
+      "admitted": "2024-05-11 14:00"
+    },
+    {
+      "id": "P-2024-006",
+      "name": "Marian Therese Delos Santos Flores",
+      "age": 20,
+      "gender": "Female",
+      "department": "Internal Medicine",
+      "status": "Discharged",
+      "phone": "09929427951",
+      "address": "1690 l. taleon st.",
+      "complaint": "Prescription refill",
+      "doctor": "Dr. Mark Tan",
+      "triage": 5,
+      "admitted": "2026-05-14 00:01"
+    }
+  ],
+  "queues": [
+    {
+      "id": "ER-2024-128",
+      "name": "Juan Dela Cruz",
+      "age": 45,
+      "triage": 1,
+      "complaint": "Chest pain, difficulty breathing",
+      "waiting_min": 5,
+      "status": "Attended",
+      "arrived": "2024-05-12 10:55"
+    },
+    {
+      "id": "ER-2024-127",
+      "name": "Maria Santos",
+      "age": 30,
+      "triage": 2,
+      "complaint": "Severe headache, vomiting",
+      "waiting_min": 12,
+      "status": "Attended",
+      "arrived": "2024-05-12 10:48"
+    },
+    {
+      "id": "ER-2024-126",
+      "name": "Pedro Reyes",
+      "age": 50,
+      "triage": 3,
+      "complaint": "Abdominal pain",
+      "waiting_min": 25,
+      "status": "Attended",
+      "arrived": "2024-05-12 10:35"
+    },
+    {
+      "id": "ER-2024-125",
+      "name": "Anna Garcia",
+      "age": 25,
+      "triage": 4,
+      "complaint": "Fever, cough",
+      "waiting_min": 45,
+      "status": "Attended",
+      "arrived": "2024-05-12 10:15"
+    },
+    {
+      "id": "ER-2024-124",
+      "name": "Luis Mendoza",
+      "age": 60,
+      "triage": 5,
+      "complaint": "Sore throat",
+      "waiting_min": 80,
+      "status": "Attended",
+      "arrived": "2024-05-12 09:40"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "ER-1",
+      "department": "Emergency Room",
+      "total_beds": 6,
+      "occupied": 5,
+      "available": 1
+    },
+    {
+      "id": "ER-2",
+      "department": "Emergency Room",
+      "total_beds": 6,
+      "occupied": 5,
+      "available": 1
+    },
+    {
+      "id": "PED-1",
+      "department": "Pediatrics",
+      "total_beds": 4,
+      "occupied": 1,
+      "available": 3
+    },
+    {
+      "id": "CAR-1",
+      "department": "Cardiology",
+      "total_beds": 4,
+      "occupied": 3,
+      "available": 1
+    },
+    {
+      "id": "ORTH-1",
+      "department": "Orthopedics",
+      "total_beds": 4,
+      "occupied": 0,
+      "available": 4
+    },
+    {
+      "id": "SURG-1",
+      "department": "General Surgery",
+      "total_beds": 6,
+      "occupied": 3,
+      "available": 3
+    },
+    {
+      "id": "ER-4",
+      "department": "Emergency Room",
+      "total_beds": 4,
+      "occupied": 0,
+      "available": 4
+    },
+    {
+      "id": "ER-5",
+      "department": "Emergency Room",
+      "total_beds": 6,
+      "occupied": 0,
+      "available": 6
+    }
+  ],
+  "notifications": [
+    {
+      "id": "bb95e903-82f4-419f-84be-3602889bcaf6",
+      "level": "Critical",
+      "patient": "P-2024-128",
+      "message": "Patient Juan Dela Cruz (ER-2024-128) needs immediate attention.",
+      "ago": "1 min ago",
+      "status": "Acknowledged"
+    },
+    {
+      "id": "0a6e5383-1565-4f3f-86e9-f6317b59b566",
+      "level": "Warning",
+      "patient": "ER-2",
+      "message": "Bed in ER-2 will be available in 15 minutes.",
+      "ago": "10 min ago",
+      "status": "Acknowledged"
+    },
+    {
+      "id": "7d764113-41dd-4e32-bea8-959eabb7325b",
+      "level": "Info",
+      "patient": "P-2024-002",
+      "message": "Dr. Maria Santos has acknowledged patient Maria Santos.",
+      "ago": "15 min ago",
+      "status": "Acknowledged"
+    }
+  ],
+  "history": [
+    {
+      "time": "2026-05-14 00:07",
+      "user": "Admin User",
+      "action": "Added Room",
+      "details": "Added room ER-5.",
+      "ref": "ER-5"
+    },
+    {
+      "time": "2026-05-14 00:01",
+      "user": "Admin User",
+      "action": "Added Patient",
+      "details": "Added patient Marian Therese Delos Santos Flores (P-2024-006); assigned to Dr. Mark Tan via greedy load balance.",
+      "ref": "P-2024-006"
+    },
+    {
+      "time": "2026-05-13 23:53",
+      "user": "Admin User",
+      "action": "Added Room",
+      "details": "Added room ER-4.",
+      "ref": "ER-4"
+    },
+    {
+      "time": "2026-05-13 23:53",
+      "user": "Admin User",
+      "action": "Acknowledged Notification",
+      "details": "Acknowledged notification 7d764113-41dd-4e32-bea8-959eabb7325b.",
+      "ref": "7d764113-41dd-4e32-bea8-959eabb7325b"
+    },
+    {
+      "time": "2026-05-13 23:53",
+      "user": "Admin User",
+      "action": "Acknowledged Notification",
+      "details": "Acknowledged notification 0a6e5383-1565-4f3f-86e9-f6317b59b566.",
+      "ref": "0a6e5383-1565-4f3f-86e9-f6317b59b566"
+    },
+    {
+      "time": "2026-05-13 23:53",
+      "user": "Admin User",
+      "action": "Acknowledged Notification",
+      "details": "Acknowledged notification bb95e903-82f4-419f-84be-3602889bcaf6.",
+      "ref": "bb95e903-82f4-419f-84be-3602889bcaf6"
+    },
+    {
+      "time": "2024-05-13 10:30",
+      "user": "Admin User",
+      "action": "Discharged Patient",
+      "details": "Patient Juan Dela Cruz (P-2024-001) discharged.",
+      "ref": "P-2024-001"
+    },
+    {
+      "time": "2024-05-13 10:15",
+      "user": "Dr. Maria Santos",
+      "action": "Confined Patient",
+      "details": "Patient Maria Santos (P-2024-002) marked as confined.",
+      "ref": "P-2024-002"
+    },
+    {
+      "time": "2024-05-13 09:45",
+      "user": "Admin User",
+      "action": "Added Doctor",
+      "details": "Added new doctor Dr. Mark Tan (Internal Medicine).",
+      "ref": "DOC-006"
+    },
+    {
+      "time": "2024-05-13 09:20",
+      "user": "Nurse Joy",
+      "action": "Attended Patient",
+      "details": "Attended ER patient Pedro Reyes (ER-2024-126).",
+      "ref": "ER-2024-126"
+    },
+    {
+      "time": "2024-05-13 08:50",
+      "user": "Admin User",
+      "action": "Added Bed",
+      "details": "Added new bed ER-2B to room ER-2.",
+      "ref": "ER-2B"
+    }
+  ]
+}

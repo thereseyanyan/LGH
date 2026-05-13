@@ -1,0 +1,91 @@
+{% extends "_layout.html" %}
+{% block content %}
+<div class="page-head"><div><h1>Dashboard</h1><p>Welcome back, {{ current_user }}!</p></div></div>
+
+<div class="stat-grid">
+  <div class="stat icon-blue"><div class="icon">👥</div><div><div class="label">Total Patients</div><div class="value">{{ stats.total_patients }}</div><div class="delta">{{ stats.patients_delta }}</div></div></div>
+  <div class="stat icon-green"><div class="icon">👨‍⚕</div><div><div class="label">Total Doctors</div><div class="value">{{ stats.total_doctors }}</div><div class="delta">{{ stats.doctors_delta }}</div></div></div>
+  <div class="stat icon-red"><div class="icon">⚡</div><div><div class="label">ER Patients</div><div class="value">{{ stats.er_attention }}</div><div class="delta danger">Needs Attention</div></div></div>
+  <div class="stat icon-purple"><div class="icon">🛏</div><div><div class="label">Available Beds</div><div class="value">{{ stats.available_beds }}</div><div class="delta">of {{ stats.available_beds + 30 }} beds</div></div></div>
+  <div class="stat icon-amber"><div class="icon">📅</div><div><div class="label">Appointments</div><div class="value">{{ stats.appointments }}</div><div class="delta">Today</div></div></div>
+</div>
+
+<div class="grid-3">
+  <div class="card">
+    <div class="card-head"><h3>Patients Overview (This Week)</h3><span class="muted">This Week</span></div>
+    {% set maxv = (week|map(attribute='count')|max) %}
+    <svg viewBox="0 0 480 280" width="100%" height="280" style="display:block">
+      {% for y in range(0,5) %}<line x1="40" x2="465" y1="{{ 30 + y*52 }}" y2="{{ 30 + y*52 }}" stroke="#d8ebe2"/>{% endfor %}
+      {% for y in range(0,5) %}<text x="6" y="{{ 34 + y*52 }}" font-size="11" fill="#5d7a72">{{ ((4-y)*10) }}</text>{% endfor %}
+      {% set step = 425/(week|length-1) %}
+      <polyline fill="none" stroke="#10b981" stroke-width="3"
+        points="{% for w in week %}{{ 40 + loop.index0*step }},{{ 238 - (w.count/maxv*200) }} {% endfor %}"/>
+      {% for w in week %}
+        <circle cx="{{ 40 + loop.index0*step }}" cy="{{ 238 - (w.count/maxv*200) }}" r="5" fill="#10b981" stroke="#fff" stroke-width="2"/>
+        <text x="{{ 40 + loop.index0*step }}" y="{{ 228 - (w.count/maxv*200) }}" font-size="12" fill="#0f2a23" text-anchor="middle" font-weight="600">{{ w.count }}</text>
+        <text x="{{ 40 + loop.index0*step }}" y="262" font-size="13" fill="#5d7a72" text-anchor="middle" font-weight="500">{{ w.day }}</text>
+      {% endfor %}
+    </svg>
+  </div>
+
+  <div class="card">
+    <h3>Patients by Triage Level</h3>
+    <div class="donut-wrap">
+      {% set total = (triage_counts.values()|sum) or 1 %}
+      {% set colors = {1:'#dc2626',2:'#ea580c',3:'#f59e0b',4:'#16a34a',5:'#3b82f6'} %}
+      <svg class="donut" width="200" height="200" viewBox="0 0 42 42">
+        <circle cx="21" cy="21" r="15.915" fill="#fff" stroke="#f0fbf6" stroke-width="6"/>
+        {% set ns = namespace(off=25) %}
+        {% for lvl in [1,2,3,4,5] %}
+          {% set pct = (triage_counts[lvl]/total*100) %}
+          {% if pct > 0 %}
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="{{ colors[lvl] }}" stroke-width="6"
+                  stroke-dasharray="{{ pct }} {{ 100-pct }}" stroke-dashoffset="{{ ns.off }}" transform="rotate(-90 21 21)"/>
+          {% set ns.off = ns.off - pct %}
+          {% endif %}
+        {% endfor %}
+        <text x="21" y="21" text-anchor="middle" font-size="6" font-weight="700" fill="#0f2a23">{{ triage_counts.values()|sum }}</text>
+        <text x="21" y="26" text-anchor="middle" font-size="3" fill="#5d7a72">total</text>
+      </svg>
+      <div class="legend" style="flex-direction:column;gap:8px">
+        {% for lvl in [1,2,3,4,5] %}
+        <div><span class="dot" style="background:{{ colors[lvl] }}"></span>L{{ lvl }} {{ triage_levels[lvl][0] }} — <b>{{ triage_counts[lvl] }}</b> ({{ triage_pct[lvl] }}%)</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Patients by Department</h3>
+    {% set mx = (dept_counts.values()|max) or 1 %}
+    <div class="bars">
+      {% for dept, c in dept_counts.items() %}
+      <div class="bar"><div class="fill" style="height:{{ (c/mx*100)|round }}%">{{ c }}</div><div class="lbl">{{ dept.split(' ')[0] }}</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h3>ER Queue (Top 5)</h3><a class="link" href="{{ url_for('queues') }}">View all →</a></div>
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Triage</th><th>Wait</th></tr></thead>
+      <tbody>{% for q in queues %}<tr>
+        <td><code>{{ q.id }}</code></td><td>{{ q.name }}</td>
+        <td><span class="triage t{{ q.triage }}">L{{ q.triage }}</span></td>
+        <td>{{ q.waiting_min }}m</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Recent Notifications</h3><a class="link" href="{{ url_for('notifications') }}">View all →</a></div>
+    {% for n in notifications %}
+    <div class="recent-notif-item">
+      <div class="pip {{ n.level|lower }}"></div>
+      <div class="body"><p>{{ n.message }}</p><div class="ago">{{ n.ago }}</div></div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

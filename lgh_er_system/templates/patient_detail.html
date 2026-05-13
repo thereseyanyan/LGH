@@ -1,0 +1,30 @@
+{% extends "_layout.html" %}
+{% block content %}
+<div class="page-head"><div><h1>Patient Details</h1></div>
+  <a class="btn btn-ghost" href="{{ url_for('patients') }}">← Back</a></div>
+<div class="card">
+  <div class="detail-grid">
+    <div class="field-readonly"><label>ID</label><p>{{ p.id }}</p></div>
+    <div class="field-readonly"><label>Department</label><p>{{ p.department }}</p></div>
+    <div class="field-readonly"><label>Name</label><p>{{ p.name }}</p></div>
+    <div class="field-readonly"><label>Triage Level</label><p><span class="triage t{{ p.triage }}">Level {{ p.triage }} ({{ triage_levels[p.triage][0] }})</span></p></div>
+    <div class="field-readonly"><label>Age / Gender</label><p>{{ p.age }} / {{ p.gender }}</p></div>
+    <div class="field-readonly"><label>Attending Doctor</label><p>{{ p.doctor }}</p></div>
+    <div class="field-readonly"><label>Phone</label><p>{{ p.phone }}</p></div>
+    <div class="field-readonly"><label>Status</label><p>
+      {% if p.status=='Confined' %}<span class="badge badge-success">Confined</span>
+      {% elif p.status=='Appointed' %}<span class="badge badge-warning">Appointed</span>
+      {% else %}<span class="badge badge-muted">Discharged</span>{% endif %}</p></div>
+    <div class="field-readonly"><label>Address</label><p>{{ p.address }}</p></div>
+    <div class="field-readonly"><label>Complaint</label><p>{{ p.complaint }}</p></div>
+    <div class="field-readonly"><label>Date Admitted</label><p>{{ p.admitted }}</p></div>
+    <div class="field-readonly"><label>Notes</label><p>Patient is under observation.</p></div>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--border);padding-top:14px">
+    <a class="btn btn-ghost" href="{{ url_for('patients') }}">Close</a>
+    <button class="btn btn-ghost">Edit</button>
+    <form method="post" action="{{ url_for('discharge_patient', pid=p.id) }}"><button class="btn btn-danger">Discharge</button></form>
+    <form method="post" action="{{ url_for('confine_patient', pid=p.id) }}"><button class="btn btn-success">Appoint (Confine)</button></form>
+  </div>
+</div>
+{% endblock %}

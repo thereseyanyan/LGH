@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">+</div><span>LGH ER System</span></div>
+    <nav>
+      {% set nav=[('dashboard','◧  Dashboard'),('doctors','👨‍⚕  Doctors'),('patients','🧑  Patients'),('queues','⚡  ER Queues'),('beds','🛏  Beds & Rooms'),('notifications','🔔  Notifications')] %}
+      {% for ep,label in nav %}
+        <a href="{{ url_for(ep) }}" class="{% if request.endpoint==ep %}active{% endif %}">{{ label }}</a>
+      {% endfor %}
+      {% if current_role == 'Administrator' %}
+        <a href="{{ url_for('history') }}" class="{% if request.endpoint=='history' %}active{% endif %}">📜  History Log</a>
+      {% endif %}
+    </nav>
+    <div class="me">
+      <div class="avatar">{{ (current_user or 'A')[0]|upper }}</div>
+      <div class="info"><b>{{ current_user }}</b><span>{{ current_role }}</span></div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="logout-btn">⎋  Log Out</a>
+  </aside>
+  <div>
+    <header class="topbar">
+      <div class="logo-row"><div class="mark">+</div><b>LGH ER System</b></div>
+      <div class="right">
+        <a href="{{ url_for('notifications') }}" class="bell" title="Notifications">🔔{% if unack_count %}<span class="dot">{{ unack_count }}</span>{% endif %}</a>
+        <div class="user-pill"><div class="avatar">{{ (current_user or 'A')[0]|upper }}</div>{{ current_user }}</div>
+      </div>
+    </header>
+    <main class="main">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "_layout.html" %}
+{% block content %}
+{% set critical = queues|selectattr('triage','equalto',1)|list %}
+{% set emergent = queues|selectattr('triage','equalto',2)|list %}
+<div class="page-head">
+  <div><h1>ER Queues</h1><p>Patients in the Emergency Room — sorted greedily by triage, then waiting time.</p></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-ghost" onclick="location.reload()">↻ Refresh</button>
+    <button class="btn btn-primary" onclick="openModal('m-q')">+ Add to Queue</button>
+  </div>
+</div>
+
+{% if critical %}<div class="triage-warning critical">🚨 <b>{{ critical|length }} CRITICAL patient(s)</b> need immediate attention.</div>{% endif %}
+{% if emergent %}<div class="triage-warning high">⚠ <b>{{ emergent|length }} emergent patient(s)</b> require urgent care.</div>{% endif %}
+
+<div class="card">
+  <div class="toolbar">
+    <input class="grow" id="erSearch" placeholder="Search by name, ID or complaint..." oninput="erFilter()">
+    <select id="erTriage" onchange="erFilter()">
+      <option value="">All Triage Levels</option>
+      {% for i in [1,2,3,4,5] %}<option value="{{ i }}">Level {{ i }} — {{ triage_levels[i][0] }}</option>{% endfor %}
+    </select>
+    <select id="erStatus" onchange="erFilter()">
+      <option value="">All Status</option><option>Waiting</option><option>Attended</option>
+    </select>
+    <select id="erSort" onchange="erSort()">
+      <option value="priority">Sort: Priority (greedy)</option>
+      <option value="wait">Sort: Longest Waiting</option>
+      <option value="name">Sort: Name</option>
+    </select>
+  </div>
+  <table id="qtable">
+    <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Triage</th><th>Complaint</th><th>Waiting</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>{% for q in queues %}<tr data-triage="{{ q.triage }}" data-status="{{ q.status }}" data-wait="{{ q.waiting_min }}" data-name="{{ q.name|lower }}">
+      <td><code>{{ q.id }}</code></td><td>{{ q.name }}</td><td>{{ q.age }}</td>
+      <td><span class="triage t{{ q.triage }}">L{{ q.triage }}</span></td>
+      <td>{{ q.complaint }}</td><td>{{ q.waiting_min }} min</td>
+      <td>{% if q.status=='Waiting' %}<span class="badge badge-warning">Waiting</span>{% else %}<span class="badge badge-success">{{ q.status }}</span>{% endif %}</td>
+      <td>{% if q.status=='Waiting' %}<form method="post" action="{{ url_for('attend_queue', qid=q.id) }}"><button class="btn btn-primary btn-sm">Attend</button></form>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  <hr class="divider">
+  <div class="legend">
+    <div><span class="dot" style="background:var(--t1)"></span>Level 1 (Critical)</div>
+    <div><span class="dot" style="background:var(--t2)"></span>Level 2 (Emergent)</div>
+    <div><span class="dot" style="background:var(--t3)"></span>Level 3 (Urgent)</div>
+    <div><span class="dot" style="background:var(--t4)"></span>Level 4 (Less Urgent)</div>
+    <div><span class="dot" style="background:var(--t5)"></span>Level 5 (Non-Urgent)</div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-q"><div class="modal">
+  <div class="modal-head"><h3>Add ER Patient</h3><button class="close-x" onclick="closeModal('m-q')">×</button></div>
+  <form method="post" action="{{ url_for('add_queue') }}">
+    <div class="modal-body">
+      <div class="field"><label>Name</label><input name="name" required></div>
+      <div class="field"><label>Age</label><input type="number" name="age" required></div>
+      <div class="field"><label>Triage Level</label>
+        <select name="triage">{% for i in [1,2,3,4,5] %}<option value="{{ i }}">{{ i }} — {{ triage_levels[i][0] }}</option>{% endfor %}</select>
+      </div>
+      <div class="field"><label>Complaint</label><textarea name="complaint" rows="2"></textarea></div>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" onclick="closeModal('m-q')">Cancel</button>
+      <button class="btn btn-primary">Add</button></div>
+  </form>
+</div></div>
+
+<script>
+function erFilter(){
+  const q = document.getElementById('erSearch').value.toLowerCase();
+  const t = document.getElementById('erTriage').value;
+  const s = document.getElementById('erStatus').value;
+  document.querySelectorAll('#qtable tbody tr').forEach(tr=>{
+    const okText = tr.innerText.toLowerCase().includes(q);
+    const okT = !t || tr.dataset.triage === t;
+    const okS = !s || tr.dataset.status === s;
+    tr.style.display = (okText && okT && okS) ? '' : 'none';
+  });
+}
+function erSort(){
+  const by = document.getElementById('erSort').value;
+  const tbody = document.querySelector('#qtable tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  rows.sort((a,b)=>{
+    if(by==='priority') return (+a.dataset.triage - +b.dataset.triage) || (+b.dataset.wait - +a.dataset.wait);
+    if(by==='wait') return +b.dataset.wait - +a.dataset.wait;
+    if(by==='name') return a.dataset.name.localeCompare(b.dataset.name);
+  });
+  rows.forEach(r=>tbody.appendChild(r));
+}
+</script>
+{% endblock %}

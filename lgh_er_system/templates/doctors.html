@@ -1,0 +1,67 @@
+{% extends "_layout.html" %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Doctors</h1><p>Manage doctors and their accounts.</p></div>
+  {% if current_role == 'Administrator' %}
+  <button class="btn btn-primary" onclick="openModal('m-add')">+ Add Doctor</button>
+  {% endif %}
+</div>
+<div class="card">
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Patients</th><th>Status</th><th>Account</th>{% if current_role == 'Administrator' %}<th>Action</th>{% endif %}</tr></thead>
+    <tbody>{% for d in doctors %}<tr>
+      <td><code>{{ d.id }}</code></td>
+      <td>{{ d.name }}</td>
+      <td>{{ d.department }}</td>
+      <td>{{ d.patients }}</td>
+      <td><span class="badge {% if d.status=='On Duty' %}badge-success{% else %}badge-muted{% endif %}">{{ d.status }}</span></td>
+      <td>
+        {% if d.must_change %}
+          <span class="badge badge-warning">Default Password</span>
+        {% else %}
+          <span class="badge badge-success">Set</span>
+        {% endif %}
+      </td>
+      {% if current_role == 'Administrator' %}
+      <td class="action-cell">
+        <form method="post" action="{{ url_for('reset_doctor_password', doc_id=d.id) }}" style="display:inline"
+              onsubmit="return confirm('Reset password to default? Doctor will be required to change it on next login.')">
+          <button class="icon-btn" title="Reset password to default">🔑</button>
+        </form>
+        <form method="post" action="{{ url_for('delete_doctor', doc_id=d.id) }}" style="display:inline" onsubmit="return confirm('Delete doctor and their account?')">
+          <button class="icon-btn danger" title="Delete">🗑</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>{% endfor %}</tbody>
+  </table>
+  <div class="muted" style="margin-top:12px">Default password for new accounts: <b>{{ default_password }}</b> (must be changed on first login)</div>
+</div>
+
+{% if current_role == 'Administrator' %}
+<div class="modal-overlay" id="m-add">
+  <div class="modal">
+    <div class="modal-head"><h3>Add Doctor & Create Account</h3><button class="close-x" onclick="closeModal('m-add')">×</button></div>
+    <form method="post" action="{{ url_for('add_doctor') }}">
+      <div class="modal-body">
+        <div class="notice">A login account will be auto-created. The doctor must change the default password (<b>{{ default_password }}</b>) on first login.</div>
+        <div class="field"><label>Full Name</label><input name="name" placeholder="Dr. Juan dela Cruz" required></div>
+        <div class="field"><label>Department</label>
+          <select name="department" required>
+            {% for d in ['Emergency Room','Pediatrics','Cardiology','Orthopedics','General Surgery','Internal Medicine'] %}
+            <option>{{ d }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field"><label>Status</label>
+          <select name="status"><option>On Duty</option><option>Off Duty</option></select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('m-add')">Cancel</button>
+        <button class="btn btn-primary">Add Doctor & Create Account</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

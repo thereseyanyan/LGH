@@ -1,0 +1,24 @@
+{% extends "_layout.html" %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1><p>Alerts and updates.</p></div></div>
+<div class="card">
+  <div class="notif-tabs">
+    <a class="{% if tab=='all' %}active{% endif %}" href="?tab=all">All</a>
+    <a class="{% if tab=='unack' %}active{% endif %}" href="?tab=unack">Unacknowledged</a>
+    <a class="{% if tab=='ack' %}active{% endif %}" href="?tab=ack">Acknowledged</a>
+  </div>
+  <table><thead><tr><th>Time</th><th>Type</th><th>Message</th><th>Patient</th><th>Action</th></tr></thead>
+    <tbody>{% for n in notifications %}<tr>
+      <td>{{ n.ago }}</td>
+      <td>{% if n.level=='Critical' %}<span class="badge badge-danger">Critical</span>
+          {% elif n.level=='Warning' %}<span class="badge badge-warning">Warning</span>
+          {% else %}<span class="badge badge-info">Info</span>{% endif %}</td>
+      <td>{{ n.message }}</td><td>{{ n.patient }}</td>
+      <td>{% if n.status=='Unacknowledged' %}
+        <form method="post" action="{{ url_for('ack_notification', nid=n.id) }}">
+          <button class="btn btn-primary btn-sm">Acknowledge</button></form>
+        {% else %}<span class="badge badge-muted">Acknowledged</span>{% endif %}</td>
+    </tr>{% else %}<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">No notifications.</td></tr>{% endfor %}</tbody></table>
+  <div class="muted" style="margin-top:10px">Showing {{ notifications|length }} of {{ total }} entries</div>
+</div>
+{% endblock %}

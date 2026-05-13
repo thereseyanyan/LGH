@@ -1,0 +1,57 @@
+{% extends "_layout.html" %}
+{% block content %}
+<div class="page-head">
+  <div><h1>History Log</h1><p>All system activities, newest first. Admin only.</p></div>
+</div>
+<div class="card">
+  <form class="toolbar" method="get">
+    <input class="grow" name="q" value="{{ q }}" placeholder="Search by action, user, patient or details...">
+    <button class="btn btn-primary" type="submit">Search</button>
+    {% if q %}<a class="btn btn-ghost" href="{{ url_for('history') }}">Clear</a>{% endif %}
+  </form>
+
+  <div class="scroll-table">
+    <table>
+      <thead><tr><th>Date & Time</th><th>User</th><th>Action</th><th>Details</th><th>Reference</th></tr></thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td style="white-space:nowrap">{{ h.time }}</td>
+          <td>{{ h.user }}</td>
+          <td><span class="badge badge-info">{{ h.action }}</span></td>
+          <td>{{ h.details }}</td>
+          <td><code style="font-size:12px;color:var(--muted)">{{ h.ref }}</code></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted" style="text-align:center;padding:32px">No history entries found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:10px">
+    <div class="muted">
+      Page <b>{{ page }}</b> of <b>{{ total_pages }}</b> · {{ total }} total entries · 10 per page
+    </div>
+    <div class="pagination">
+      {% if page > 1 %}<a href="?page={{ page-1 }}&q={{ q }}">‹ Prev</a>{% endif %}
+      {% set window_start = [page-2, 1]|max %}
+      {% set window_end = [window_start+4, total_pages]|min %}
+      {% set window_start = [window_end-4, 1]|max %}
+      {% if window_start > 1 %}
+        <a href="?page=1&q={{ q }}">1</a>
+        {% if window_start > 2 %}<span class="ellipsis">…</span>{% endif %}
+      {% endif %}
+      {% for p in range(window_start, window_end+1) %}
+        {% if p == page %}<span class="current">{{ p }}</span>
+        {% else %}<a href="?page={{ p }}&q={{ q }}">{{ p }}</a>{% endif %}
+      {% endfor %}
+      {% if window_end < total_pages %}
+        {% if window_end < total_pages - 1 %}<span class="ellipsis">…</span>{% endif %}
+        <a href="?page={{ total_pages }}&q={{ q }}">{{ total_pages }}</a>
+      {% endif %}
+      {% if page < total_pages %}<a href="?page={{ page+1 }}&q={{ q }}">Next ›</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

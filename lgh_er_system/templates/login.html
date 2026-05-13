@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="login-shell">
+  <div class="login-hero">
+    <div>
+      <div class="logo"><span style="color:#10b981;font-size:42px;font-weight:700;line-height:1">+</span></div>
+      <h1>LGH ER System</h1>
+      <p class="subtitle">Hospital Management System</p>
+      <p class="tagline">Efficiently manage patients, doctors, ER queues, beds, and more — powered by greedy scheduling for the best of care.</p>
+    </div>
+    <div class="footer">© 2024 Laguna General Hospital<br>All rights reserved.</div>
+  </div>
+  <div class="login-panel">
+    <div class="login-card">
+      <h2>Welcome Back</h2>
+      <p class="sub">Please login to continue</p>
+      <form method="post">
+        <div class="field">
+          <label>Username</label>
+          <input name="username" placeholder="admin or doc-001" required autofocus>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="input-pw">
+            <input id="pw" type="password" name="password" required>
+            <button class="eye" type="button" aria-label="Show password"
+                    onclick="var p=document.getElementById('pw');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'👁':'🙈'">👁</button>
+          </div>
+        </div>
+        <div class="row-between">
+          <label><input type="checkbox" name="remember"> Remember me</label>
+          <span class="muted" style="font-size:12px">Forgot password? Contact admin.</span>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Login</button>
+      </form>
+      <hr class="divider">
+      <p class="muted" style="text-align:center;font-size:12px;margin:0">
+        Admin: <b>admin</b> / <b>admin123</b><br>
+        Doctors use their ID (e.g. <b>doc-001</b>) with default password <b>Pass123</b>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
